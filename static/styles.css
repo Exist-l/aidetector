@@ -1,0 +1,281 @@
+@font-face {
+  font-family: 'title_font';
+  src: url('HFLittleStars-R-2') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+    --ai-probability:0.5;
+}
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: white;
+}
+h1 {
+    font-family: 'title_font',Georgia, 'Times New Roman', Times, serif;
+    font-size: 3.7em;
+    color: black;
+    text-align: center;
+    margin-top:0px;
+    margin-bottom:0 ;
+    background-color: rgb(213, 223, 223);
+}
+h4 {
+    margin-top: 0;
+    background-color:rgb(213, 223, 223) ;
+}
+.content-card {
+  background: rgb(213, 223, 223);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  max-width: 800px;
+  margin: 40px auto;
+  border: 1px solid #dee2e6;
+}
+.basic-links{
+            color: black; /* 改变链接颜色 */
+            font-size: 2.0rem; /* 改变字号 */
+            text-decoration: none; /* 去掉下划线 */
+            font-weight: bold;
+        }
+        
+        .basic-links a:hover {
+            text-decoration: underline; /* 悬停时显示下划线 */
+            color: #c53030; /* 悬停时改变颜色 */
+        }
+textarea {
+    width: 100%;
+    padding: 20px; 
+    font-size: 16px;
+    border: 2px solid #ced4da; 
+    border-radius: 10px; /* 与卡片保持一致的圆角 */
+    resize: vertical;
+    min-height: 150px; /* 适当增加最小高度 */
+    font-family: inherit;
+    text-align: left; /* 文本左对齐，更符合输入习惯 */
+    background-color: #fff;
+    color: #495057;
+}
+.capsule-btn {
+    display: inline-block;
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    color: rgb(213, 223, 223);
+    background-color: #007bff; /* 主色 */
+    border: none;
+    border-radius: 50px; /* 这是实现胶囊效果的关键 */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+/* 悬停效果 */
+.capsule-btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+/* 点击效果 */
+.capsule-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+}
+.image-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 2000px;
+    margin: 40px auto;
+    padding: 0 20px;
+    gap: 20px;
+}
+
+.face, .robot {
+    width: 360px;
+    height: 360px;
+    flex-shrink: 0;
+}
+
+/* 波容器核心修复 */
+.wave-container {
+    position: relative;
+    flex: 1;
+    height: 100px; /* 增加高度，给波浪足够空间 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible; /* 允许波浪溢出容器 */
+    background: rgba(255,255,255,0.05); /* 临时背景，方便调试 */
+    width:1800px; /* 确保容器有足够宽度 */
+}
+
+.wave-left {
+    position: absolute;
+    width: calc(100% * (1 - var(--ai-probability)));
+    overflow: visible;
+}
+.wave-right{
+    position: absolute;
+    width: calc(100% * var(--ai-probability));
+    overflow: visible;
+}   
+
+.wave-left {
+    left:0;
+}
+
+.wave-right {
+  right:0;
+}
+
+.black-wave {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke: #000;
+    stroke-width: 4;
+    animation:waveFlowBlack 2s linear infinite; 
+}
+
+.white-wave {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke:rgb(213, 223, 223);
+    stroke-width: 4;
+    animation:waveFlowWhite 2s linear infinite; ;
+}
+
+/* 碰撞中心点 */
+.collision-line {
+    position: absolute;
+    right: calc(100% * var(--ai-probability));
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        #141414 20%,
+        #ab9e9e 80%,
+        transparent 100%
+    );
+    transform: translateX(-50%);
+    z-index: 9;
+    opacity: 0.7;
+    animation: linePulse 1.5s infinite alternate;
+}
+/* 添加这些动画定义 */
+@keyframes waveFlowBlack {
+            0% {
+                stroke-dashoffset: 0;
+            }
+            100% {
+                stroke-dashoffset: -200;
+            }
+        }
+
+@keyframes waveFlowWhite {
+            0% {
+                stroke-dashoffset: 0;
+            }
+            100% {
+                stroke-dashoffset: 200;
+            }
+        }
+
+@keyframes linePulse {
+    0% {
+        opacity: 0.3;
+        width: 1px;
+    }
+    100% {
+        opacity: 0.8;
+        width: 3px;
+    }
+}
+.input-container {
+    position: relative;
+    display: inline-block;
+}
+
+textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    width: 300px;
+}
+
+.upload-buttons {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.add-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #007bff;
+    color: white;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.add-btn:hover {
+    background: #0056b3;
+}
+
+.plus-icon {
+    line-height: 1;
+}
+
+.file-list {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: 200px;
+}
+
+.file-item {
+    background: #f0f0f0;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 2px;
+}
+
+.remove-btn:hover {
+    color: #ff4444;
+}
