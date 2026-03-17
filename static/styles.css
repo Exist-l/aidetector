@@ -5,8 +5,10 @@
   font-style: normal;
   font-display: swap;
 }
-:root {
-    --ai-probability:0.5;
+@property --ai-probability {
+  syntax: '<number>';    /* 定义为数字类型 */
+  inherits: true;        /* 允许继承 */
+  initial-value: 0.5;    /* 初始值 */
 }
 body {
   font-family: Arial, sans-serif;
@@ -89,6 +91,7 @@ textarea {
     box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
 }
 .image-container {
+    transition: --ai-probability 0.5s linear;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -107,6 +110,7 @@ textarea {
 
 /* 波容器核心修复 */
 .wave-container {
+    transition: --ai-probability 0.5s linear;
     position: relative;
     flex: 1;
     height: 100px; /* 增加高度，给波浪足够空间 */
@@ -278,4 +282,31 @@ textarea {
 
 .remove-btn:hover {
     color: #ff4444;
+}
+.text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;          /* 新增：配合 left:0 和 margin:auto 实现居中 */
+  margin: 0 auto;    /* 新增：实现绝对定位元素的水平居中 */
+  transition: opacity 0.3s; /* 可选：增加平滑切换效果 */
+  opacity: 0; /* 默认全部隐藏 */
+}
+.low {
+  opacity: clamp(0, (0.4 - var(--ai-probability)) * 100, 1);
+}
+.mid {
+  opacity: clamp(0, (var(--ai-probability) - 0.4) * (0.7 - var(--ai-probability)) * 100, 1);
+}
+.high {
+  opacity: clamp(0, (var(--ai-probability) - 0.7) * 100, 1);
+}
+
+
+.edition{
+  transition: --ai-probability 0.5s linear;
+  text-align: center;
+  position: relative; /* 必须有这个，作为子元素的定位基准 */
+  height: 1.2em;      /* 必须给高度，撑开空间 */
+  min-width: 200px;   /* 确保横向有足够空间 */
 }

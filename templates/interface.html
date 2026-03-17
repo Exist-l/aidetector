@@ -146,25 +146,36 @@ function removeFile(filename) {
         提交
     </button>
 </div>
-<div style="text-align: center;">
+<div style="text-align:center">
     <h3>
         现在状况:
     </h3>
+</div style="text-align:center">
+    <h3 class="edition">
+    <span class="text low">
+        很可能是人类
+    </span>
+    <span class="text mid">
+        势均力敌
+    </span>
+    <span class="text high">
+        很可能是AI
+    </span>
+    </h3>
+    </div>
 </div>
 <script>
 function predict(){
     const formData = new FormData();
     const fileInput = document.getElementById('fileInput');
     const image = fileInput.files[0];
-    if (image) {
-        formData.append('picture', image);  // 添加到FormData
-    }
     const input=document.getElementById('content');
     const text=input.value.trim();
     if(!text&&!image){
         alert('输入不能为空')
         return;
-    }else if(!image){
+    }
+    if(!image){
         fileInput.value = '';
     const data={
         text:text,
@@ -192,9 +203,10 @@ function predict(){
   .catch(error => {
     console.error('完整错误:', error);
     console.log('错误详情:', error.message, error.stack);
-    alert('发送失败: ' + error.message);
-});
-}else {
+    alert('发送失败: ' + error.message.error.stack);
+    })
+    } else {
+    formData.append('picture', image);
     fetch('/predict', {
     method: 'POST',
     body: formData
