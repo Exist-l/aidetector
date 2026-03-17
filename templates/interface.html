@@ -40,20 +40,28 @@
         </div>
     </div>
     <script>
-document.getElementById('fileInput').addEventListener('change', function(event)) {
+document.getElementById('fileInput').addEventListener('change', function(event) {
     const files = event.target.files;
     const fileList = document.getElementById('fileList');
     
     for (let file of files) {
         const fileItem = document.createElement('div');
         fileItem.className = 'file-item';
+        fileItem.id = 'file-item-' + encodeURIComponent(file.name);  // 唯一ID
         
         const fileName = file.name.length > 15 ? file.name.substring(0, 12) + '...' : file.name;
         
+        // 使用 addEventListener 而不是内联 onclick
         fileItem.innerHTML = `
             ${fileName}
-            <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+            <button class="remove-btn" data-filename="${encodeURIComponent(file.name)}">×</button>
         `;
+        
+        // 为删除按钮添加事件监听
+        const removeBtn = fileItem.querySelector('.remove-btn');
+        removeBtn.addEventListener('click', function() {
+            removeFile(file.name);
+        });
         
         // 如果是TXT文件，读取内容到文本框
         if (file.name.endsWith('.txt')) {
@@ -70,6 +78,7 @@ document.getElementById('fileInput').addEventListener('change', function(event))
             reader.onload = function(e) {
                 const img = document.createElement('img');
                 img.src = e.target.result;
+                img.id = 'img-' + encodeURIComponent(file.name);
                 img.style.maxWidth = '200px';
                 img.style.maxHeight = '150px';
                 img.style.marginTop = '10px';
@@ -81,24 +90,54 @@ document.getElementById('fileInput').addEventListener('change', function(event))
                 
                 // 添加删除图片的功能
                 const imgRemoveBtn = document.createElement('button');
+                imgRemoveBtn.id = 'img-btn-' + encodeURIComponent(file.name);
                 imgRemoveBtn.textContent = '删除图片';
                 imgRemoveBtn.style.marginLeft = '10px';
                 imgRemoveBtn.style.fontSize = '12px';
-                imgRemoveBtn.onclick = function() {
-                    img.remove();
-                    imgRemoveBtn.remove();
-                };
+                
+                // 正确的函数绑定
+                imgRemoveBtn.addEventListener('click', function() {
+                    removeFile(file.name);
+                });
+                
                 container.appendChild(imgRemoveBtn);
             };
             reader.readAsDataURL(file);
         }
-        
+    
         fileList.appendChild(fileItem);
     }
+});
+
+function removeFile(filename) {
+    console.log(`删除文件: ${filename}`);
     
-    // 清空文件输入，以便可以再次选择相同文件
-    event.target.value = '';
-};
+    const encodedName = encodeURIComponent(filename);
+    
+    // 1. 移除对应的文件列表项
+    const fileItem = document.getElementById('file-item-' + encodedName);
+    if (fileItem) {
+        fileItem.remove();
+    }
+    
+    // 2. 移除对应的图片预览
+    const img = document.getElementById('img-' + encodedName);
+    if (img) {
+        img.remove();
+    }
+    
+    // 3. 移除对应的删除按钮
+    const imgBtn = document.getElementById('img-btn-' + encodedName);
+    if (imgBtn) {
+        imgBtn.remove();
+    }
+    
+    // 4. 清空文件输入框
+    const fileInput = document.getElementById('fileInput');
+    fileInput.value = '';
+    
+    console.log(`已清理文件 ${filename}`);
+}
 </script>
 </div>
 </div>
@@ -114,12 +153,19 @@ document.getElementById('fileInput').addEventListener('change', function(event))
 </div>
 <script>
 function predict(){
+    const formData = new FormData();
+    const fileInput = document.getElementById('fileInput');
+    const image = fileInput.files[0];
+    if (image) {
+        formData.append('picture', image);  // 添加到FormData
+    }
     const input=document.getElementById('content');
     const text=input.value.trim();
-    if(!text){
+    if(!text&&!image){
         alert('输入不能为空')
         return;
-    }
+    }else if(!image){
+        fileInput.value = '';
     const data={
         text:text,
         timestamp:new Date().toISOString()
@@ -148,6 +194,31 @@ function predict(){
     console.log('错误详情:', error.message, error.stack);
     alert('发送失败: ' + error.message);
 });
+}else {
+    fetch('/predict', {
+    method: 'POST',
+    body: formData
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('网络异常');
+        }
+        return response.json();
+    })
+    .then(result => {
+        console.log('发送成功:', result);
+        
+        const aiProb = result.ai_probability;
+        document.documentElement.style.setProperty('--ai-probability', aiProb);
+        if (image) {
+            removeFile(image.name);
+        }
+    })
+    .catch(error => {
+        console.error('错误:', error);
+        alert('发送失败: ' + error.message);
+    });
+}
 }
     </script>
 <div class="image-container">
